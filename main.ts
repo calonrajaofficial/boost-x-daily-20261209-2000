@@ -18,4 +18,19 @@ const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
 mkdirSync(outputDir, { recursive: true });
 const bytes = readFileSync(join(botDir, 'POSTS.json'));
+
+// Light validation: POSTS.json must be valid JSON with a "posts" array.
+// Valid input is still copied byte for byte, so this never changes output.
+let parsed;
+try {
+  parsed = JSON.parse(bytes.toString('utf8'));
+} catch (err) {
+  console.error(`Invalid POSTS.json: not valid JSON (${err.message})`);
+  process.exit(1);
+}
+if (!parsed || !Array.isArray(parsed.posts)) {
+  console.error('Invalid POSTS.json: expected a JSON object with a "posts" array');
+  process.exit(1);
+}
+
 writeFileSync(join(outputDir, 'POSTS.json'), bytes);
